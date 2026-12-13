@@ -1,0 +1,27 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+*.env.local
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Persisted vector index cache (generated locally)
+vector_store_cache/
+*.faiss
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

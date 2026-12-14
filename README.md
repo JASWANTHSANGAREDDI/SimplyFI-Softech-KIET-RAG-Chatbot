@@ -8,13 +8,13 @@ A modular **Retrieval-Augmented Generation (RAG)** chatbot built with **Python, 
 
 ## Features
 
-- **CSV & JSON Dataset Loading & Cleaning (`src/data_loader.py`):** Loads and cleans `.csv` and `.json` datasets via Pandas (whitespace normalization, missing/null handling, deduplication, and custom file uploads in the UI).
+- **CSV & JSON Dataset Loading & Cleaning (`src/data_loader.py`):** Loads and cleans `.csv` and `.json` datasets via Pandas (`utf-8-sig`/`latin-1` fallback, whitespace normalization, missing/null handling, and deduplication).
 - **Schema-Aware Document Preparation (`src/preprocessing.py`):**
   - Supports both FAQ (`Question`/`Answer`) datasets and rich structured source datasets (`record_id`, `campus_code`, `section`, `subsection`, `source_title`, `content`).
   - Excludes `dataset_policy` governance meta-rows (`META-001`–`META-003`) from the vector index so they cannot hijack factual retrieval, while enforcing their campus-attribution and missing-data rules in the LLM prompt.
 - **Semantic Embeddings & FAISS Index (`src/embeddings.py`, `src/vector_store.py`):** Generates L2-normalized embeddings with `all-MiniLM-L6-v2` and stores them in a cosine-similarity `FAISS IndexFlatIP` index (with disk `save`/`load` persistence).
-- **Campus-Aware & Grounded Retrieval (`src/retriever.py`, `src/llm.py`):**
-  1. **Campus-Aware Filtering & Similarity Threshold (`0.45`, `Top-K = 5`):** Isolates campus-specific queries (`KIET` Main, `KIEK`, `KIEW`) and rejects weak/unrelated queries before calling the LLM.
+- **Hybrid Campus-Aware & Grounded Retrieval (`src/retriever.py`, `src/llm.py`):**
+  1. **Hybrid Retrieval, Campus Isolation & Typo Recovery (`0.45`, `Top-K = 5`):** Combines FAISS cosine similarity with IDF-weighted rare-term matching, isolates campus-specific queries (`KIET` Main, `KIEK`, `KIEW`), recovers minor typos against dataset vocabulary, and rejects weak/unrelated queries before calling the LLM.
   2. **Strict Grounding Prompt (`src/llm.py`):** Instructs Groq LLM (`temperature=0.0`) to respect campus attribution, distinguish `source_content` from `general_knowledge` checklists, cite source dates/historical status, and return the exact fallback sentence when answers are unavailable.
 - **Interactive Streamlit Chat UI (`app.py`):** Clean chat interface driven by `.env` configuration that maintains conversation history, displays inline source citations and retrieved source records (`record_id`, `campus_code`, `section`, `source_url`, similarity scores), and includes a dataset preview and clear-chat option.
 
